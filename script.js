@@ -73,9 +73,60 @@ document.addEventListener("DOMContentLoaded", () => {
         formBox.style.display = "none";
     };
 
-    registrationForm.addEventListener("submit", event => {
-        event.preventDefault();
-        alert("Форма подготовлена. Отправка заявок будет подключена следующим этапом.");
+    
+registrationForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const tg = window.Telegram?.WebApp;
+
+    if (!tg?.initData) {
+        alert("Открой приложение через Telegram.");
+        return;
+    }
+
+    const formData = {};
+
+    fields.querySelectorAll("input").forEach(input => {
+        formData[input.placeholder] = input.value.trim();
     });
+
+    const button = registrationForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    button.textContent = "Отправка...";
+
+    try {
+        const response = await fetch(
+            "https://soqnyuuhmohdkbimdnhe.supabase.co/functions/v1/submit-application",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "apikey": sb_publishable__iuAlwLV5JKE5GH4iCkNhw_o1FqZ_ID
+                },
+                body: JSON.stringify({
+                    initData: tg.initData,
+                    document_type: formTitle.textContent,
+                    form_data: formData
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Ошибка отправки");
+        }
+
+        alert("Заявка успешно отправлена!");
+        formBox.style.display = "none";
+        registrationForm.reset();
+
+    } catch (error) {
+        alert("Ошибка: " + error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Отправить заявку";
+    }
 });
+    
                     
