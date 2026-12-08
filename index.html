@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RIVIERA ID</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -55,12 +56,12 @@ footer {
 }
 </style>
 </head>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <body>
 <header>
   <h1>RIVIERA ID</h1>
   <p>ЦИФРОВАЯ СИСТЕМА RP-ДОКУМЕНТОВ</p>
 </header>
+
 <main>
   <div class="profile">
     <small>ЛИЧНЫЙ КАБИНЕТ</small>
@@ -94,26 +95,23 @@ footer {
     <div><strong>SIM-карта</strong><small>Регистрация игрового номера</small></div>
     <span class="arrow">›</span>
   </div>
-</main>
-  
-<div id="documentForm" style="display:none;background:#1b2a39;padding:20px;border-radius:15px;margin-top:20px;">
-  <h2 id="formTitle">Регистрация</h2>
-  <p style="color:#aabac9;font-size:13px;">Заполни данные для игровой регистрации.</p>
 
-  <form id="registrationForm">
-    <div id="fields"></div>
-    <button type="submit" style="width:100%;padding:14px;background:#d5e1ec;color:#101923;border:0;border-radius:10px;margin-top:15px;font-weight:bold;">
-      Отправить заявку
+  <div id="documentForm" style="display:none;background:#1b2a39;padding:20px;border-radius:15px;margin-top:20px;">
+    <h2 id="formTitle">Регистрация</h2>
+    <p style="color:#aabac9;font-size:13px;">Заполни данные для игровой регистрации.</p>
+    <form id="registrationForm">
+      <div id="fields"></div>
+      <button type="submit" style="width:100%;padding:14px;background:#d5e1ec;color:#101923;border:0;border-radius:10px;margin-top:15px;font-weight:bold;">
+        Отправить заявку
+      </button>
+    </form>
+    <button onclick="closeForm()" style="width:100%;padding:12px;background:#30465b;color:white;border:0;border-radius:10px;margin-top:10px;">
+      Назад
     </button>
-  </form>
-
-  <button onclick="closeForm()" style="width:100%;padding:12px;background:#30465b;color:white;border:0;border-radius:10px;margin-top:10px;">
-    Назад
-  </button>
-</div>
+  </div>
 </main>
-  
+
 <footer>RIVIERA ID · ROLEPLAY SYSTEM</footer>
+<script src="script.js"></script>
 </body>
-  <script src="script.js"></script>
 </html>
