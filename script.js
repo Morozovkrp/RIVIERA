@@ -32,6 +32,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const fields = document.getElementById("fields");
     const registrationForm = document.getElementById("registrationForm");
 
+    if (!formBox || !formTitle || !fields || !registrationForm) {
+        console.error("Не найдены элементы формы");
+        return;
+    }
+
     document.querySelectorAll(".document").forEach(card => {
         card.addEventListener("click", () => {
             const title = card.querySelector("strong")?.textContent.trim();
@@ -73,60 +78,63 @@ document.addEventListener("DOMContentLoaded", () => {
         formBox.style.display = "none";
     };
 
-    
-registrationForm.addEventListener("submit", async event => {
-    event.preventDefault();
+    registrationForm.addEventListener("submit", async event => {
+        event.preventDefault();
 
-    const tg = window.Telegram?.WebApp;
-
-    if (!tg?.initData) {
-        alert("Открой приложение через Telegram.");
-        return;
-    }
-
-    const formData = {};
-
-    fields.querySelectorAll("input").forEach(input => {
-        formData[input.placeholder] = input.value.trim();
-    });
-
-    const button = registrationForm.querySelector('button[type="submit"]');
-    button.disabled = true;
-    button.textContent = "Отправка...";
-
-    try {
-        const response = await fetch(
-            "https://soqnyuuhmohdkbimdnhe.supabase.co/functions/v1/submit-application",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "apikey": sb_publishable__iuAlwLV5JKE5GH4iCkNhw_o1FqZ_ID
-                },
-                body: JSON.stringify({
-                    initData: tg.initData,
-                    document_type: formTitle.textContent,
-                    form_data: formData
-                })
-            }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(result.error || "Ошибка отправки");
+        if (!tg?.initData) {
+            alert("Открой приложение через Telegram.");
+            return;
         }
 
-        alert("Заявка успешно отправлена!");
-        formBox.style.display = "none";
-        registrationForm.reset();
+        const formData = {};
 
-    } catch (error) {
-        alert("Ошибка: " + error.message);
-    } finally {
-        button.disabled = false;
-        button.textContent = "Отправить заявку";
-    }
+        fields.querySelectorAll("input").forEach(input => {
+            formData[input.placeholder] = input.value.trim();
+        });
+
+        const button = registrationForm.querySelector('button[type="submit"]');
+
+        if (!button) {
+            alert("Не найдена кнопка отправки.");
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Отправка...";
+
+        try {
+            const response = await fetch(
+                "https://soqnyuuhmohdkbimdnhe.supabase.co/functions/v1/submit-application",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "apikey": "sb_publishable__iuAlwLV5JKE5GH4iCkNhw_o1FqZ_ID"
+                    },
+                    body: JSON.stringify({
+                        initData: tg.initData,
+                        document_type: formTitle.textContent,
+                        form_data: formData
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.error || "Ошибка отправки");
+            }
+
+            alert("Заявка успешно отправлена!");
+            formBox.style.display = "none";
+            registrationForm.reset();
+
+        } catch (error) {
+            alert("Ошибка: " + error.message);
+        } finally {
+            button.disabled = false;
+            button.textContent = "Отправить заявку";
+        }
+    });
 });
-    
-                    
+                                                 
