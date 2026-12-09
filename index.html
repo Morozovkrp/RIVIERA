@@ -13,19 +13,24 @@ header{padding:25px 20px;border-bottom:1px solid #29394a}
 header h1{margin:0;letter-spacing:2px}
 header p{color:#91a5b8;font-size:11px}
 main{padding:20px;max-width:600px;margin:auto}
-.profile{background:#1b2a39;padding:20px;border-radius:16px;margin-bottom:25px}
-.profile p{color:#aabac9;font-size:14px}
+.profile,.panel{background:#1b2a39;padding:20px;border-radius:16px;margin-bottom:20px}
+.profile p,.muted{color:#aabac9;font-size:14px}
 .section-title{font-size:12px;color:#91a5b8;letter-spacing:1px;margin:25px 0 12px}
-.document{display:flex;align-items:center;background:#203347;padding:20px;border-radius:13px;margin-bottom:12px;cursor:pointer;border:1px solid #30465b}
-.document .symbol{font-size:25px;margin-right:15px}
-.document small{color:#aabac9}
+.document,.application{background:#203347;padding:18px;border-radius:13px;margin-bottom:12px;border:1px solid #30465b}
+.document{display:flex;align-items:center;cursor:pointer}
 .document strong{display:block;margin-bottom:5px}
+.document small{color:#aabac9}
+.symbol{font-size:25px;margin-right:15px}
 .arrow{margin-left:auto;color:#91a5b8}
-#documentForm{display:none;background:#1b2a39;padding:20px;border-radius:15px;margin-top:20px}
-input{width:100%;padding:12px;margin-top:10px;background:#101923;color:white;border:1px solid #40566c;border-radius:8px}
-button{width:100%;padding:14px;border:0;border-radius:10px;margin-top:15px;font-weight:bold}
-#sendButton{background:#d5e1ec;color:#101923}
-#backButton{background:#30465b;color:white}
+input,textarea{width:100%;padding:12px;margin-top:10px;background:#101923;color:white;border:1px solid #40566c;border-radius:8px}
+button{width:100%;padding:14px;border:0;border-radius:10px;margin-top:12px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.primary{background:#d5e1ec;color:#101923}
+.secondary{background:#30465b;color:white}
+.danger{background:#713b43;color:white}
+#documentForm,#adminPanel,#adminTools{display:none}
+.application pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#d5e1ec;font-size:13px}
+.status{color:#aabac9;font-size:12px}
 footer{text-align:center;padding:25px;color:#8296a9;font-size:12px}
 </style>
 </head>
@@ -43,117 +48,264 @@ footer{text-align:center;padding:25px;color:#8296a9;font-size:12px}
 <p id="profileNick">Ник: Загрузка...</p>
 </div>
 
+<div id="documents">
 <div class="section-title">МОИ ДОКУМЕНТЫ</div>
-
 <div class="document"><span class="symbol">▤</span><div><strong>Паспорт</strong><small>Электронный RP-документ</small></div><span class="arrow">›</span></div>
 <div class="document"><span class="symbol">✚</span><div><strong>Медицинская карта</strong><small>Медицинские сведения RP</small></div><span class="arrow">›</span></div>
 <div class="document"><span class="symbol">▣</span><div><strong>Водительское удостоверение</strong><small>Категории и данные водителя</small></div><span class="arrow">›</span></div>
 <div class="document"><span class="symbol">▤</span><div><strong>SIM-карта</strong><small>Регистрация игрового номера</small></div><span class="arrow">›</span></div>
+</div>
 
-<div id="documentForm">
+<div id="documentForm" class="panel">
 <h2 id="formTitle">Регистрация</h2>
-<p style="color:#aabac9;font-size:13px">Заполни данные для игровой регистрации.</p>
+<p class="muted">Заполни данные для игровой регистрации.</p>
 <form id="registrationForm">
 <div id="fields"></div>
-<button id="sendButton" type="submit">Отправить заявку</button>
+<button class="primary" id="sendButton" type="submit">Отправить заявку</button>
 </form>
-<button id="backButton" type="button">Назад</button>
+<button class="secondary" id="backButton">Назад</button>
+</div>
+
+<div id="adminPanel">
+<div class="section-title">АДМИНИСТРАТИВНАЯ ПАНЕЛЬ</div>
+<div class="panel">
+<h2>Заявки</h2>
+<button class="primary" id="refreshButton">Обновить заявки</button>
+<div id="applicationsList" class="muted">Нажми «Обновить заявки».</div>
+</div>
+
+<div id="adminTools" class="panel">
+<h2>Управление администраторами</h2>
+<input id="newAdminId" type="number" placeholder="Telegram ID нового администратора">
+<button class="primary" id="addAdminButton">Добавить администратора</button>
+<div id="adminsList"></div>
+</div>
 </div>
 </main>
 
 <footer>RIVIERA ID · ROLEPLAY SYSTEM</footer>
 
 <script>
-document.addEventListener("DOMContentLoaded",()=>{
-const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand()}
+document.addEventListener("DOMContentLoaded", () => {
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
 
-const user=tg?.initDataUnsafe?.user;
-if(user){
-document.getElementById("profileId").textContent="ID: "+user.id;
-document.getElementById("profileNick").textContent="Ник: "+(user.username?"@"+user.username:"Не указан");
+const user = tg?.initDataUnsafe?.user;
+if (user) {
+ document.getElementById("profileId").textContent = "ID: " + user.id;
+ document.getElementById("profileNick").textContent =
+ "Ник: " + (user.username ? "@" + user.username : "Не указан");
 }
 
-const forms={
-"Паспорт":["ФИО","Дата рождения","Пол","Место проживания"],
-"Медицинская карта":["Группа крови","Аллергии","Медицинские отметки"],
-"Водительское удостоверение":["ФИО","Категории","Дата выдачи"],
-"SIM-карта":["Номер телефона","Мобильный оператор"]
+const endpoint = "https://soqnyuuhmohdkbimdnhe.supabase.co/functions/v1/bright-service";
+
+async function api(action, extra = {}) {
+ if (!tg?.initData) throw new Error("Открой приложение через Telegram.");
+ const response = await fetch(endpoint, {
+  method: "POST",
+  headers: {
+   "Content-Type": "application/json",
+   "apikey": "sb_publishable__iuAlwLV5JKE5GH4iCkNhw_o1FqZ_ID"
+  },
+  body: JSON.stringify({initData: tg.initData, action, ...extra})
+ });
+ const result = await response.json();
+ if (!response.ok || !result.success) {
+  throw new Error(result.error || "Ошибка запроса");
+ }
+ return result;
+}
+
+const forms = {
+ "Паспорт": ["ФИО","Дата рождения","Пол","Место проживания"],
+ "Медицинская карта": ["Группа крови","Аллергии","Медицинские отметки"],
+ "Водительское удостоверение": ["ФИО","Категории","Дата выдачи"],
+ "SIM-карта": ["Номер телефона","Мобильный оператор"]
 };
 
-const formBox=document.getElementById("documentForm");
-const formTitle=document.getElementById("formTitle");
-const fields=document.getElementById("fields");
-const form=document.getElementById("registrationForm");
-const sendButton=document.getElementById("sendButton");
+const formBox = document.getElementById("documentForm");
+const formTitle = document.getElementById("formTitle");
+const fields = document.getElementById("fields");
+const form = document.getElementById("registrationForm");
+const sendButton = document.getElementById("sendButton");
 
-document.querySelectorAll(".document").forEach(card=>{
-card.addEventListener("click",()=>{
-const title=card.querySelector("strong").textContent.trim();
-if(!forms[title])return;
-formTitle.textContent=title;
-fields.innerHTML="";
-forms[title].forEach(name=>{
-const label=document.createElement("label");
-label.textContent=name;
-label.style.display="block";
-label.style.marginTop="12px";
-const input=document.createElement("input");
-input.placeholder=name;
-input.required=true;
-fields.append(label,input);
-});
-formBox.style.display="block";
-formBox.scrollIntoView({behavior:"smooth"});
-});
-});
-
-document.getElementById("backButton").addEventListener("click",()=>{
-formBox.style.display="none";
+document.querySelectorAll(".document").forEach(card => {
+ card.addEventListener("click", () => {
+  const title = card.querySelector("strong").textContent.trim();
+  if (!forms[title]) return;
+  formTitle.textContent = title;
+  fields.innerHTML = "";
+  forms[title].forEach(name => {
+   const label = document.createElement("label");
+   label.textContent = name;
+   label.style.display = "block";
+   label.style.marginTop = "12px";
+   const input = document.createElement("input");
+   input.placeholder = name;
+   input.required = true;
+   fields.append(label, input);
+  });
+  formBox.style.display = "block";
+  formBox.scrollIntoView({behavior:"smooth"});
+ });
 });
 
-form.addEventListener("submit",async event=>{
-event.preventDefault();
-if(!tg?.initData){alert("Открой приложение через Telegram.");return;}
+document.getElementById("backButton").onclick = () => {
+ formBox.style.display = "none";
+};
 
-const formData={};
-fields.querySelectorAll("input").forEach(input=>{
-formData[input.placeholder]=input.value.trim();
+form.addEventListener("submit", async event => {
+ event.preventDefault();
+ const formData = {};
+ fields.querySelectorAll("input").forEach(input => {
+  formData[input.placeholder] = input.value.trim();
+ });
+ sendButton.disabled = true;
+ sendButton.textContent = "Отправка...";
+ try {
+  await api("submit", {
+   document_type: formTitle.textContent,
+   form_data: formData
+  });
+  alert("Заявка успешно отправлена!");
+  formBox.style.display = "none";
+  form.reset();
+ } catch(error) {
+  alert("Ошибка: " + error.message);
+ } finally {
+  sendButton.disabled = false;
+  sendButton.textContent = "Отправить заявку";
+ }
 });
 
-sendButton.disabled=true;
-sendButton.textContent="Отправка...";
+const adminPanel = document.getElementById("adminPanel");
+const applicationsList = document.getElementById("applicationsList");
+const adminTools = document.getElementById("adminTools");
+const adminsList = document.getElementById("adminsList");
 
-try{
-const response=await fetch(
-"https://soqnyuuhmohdkbimdnhe.supabase.co/functions/v1/bright-service",
-{
-method:"POST",
-headers:{
-"Content-Type":"application/json",
-"apikey":"sb_publishable__iuAlwLV5JKE5GH4iCkNhw_o1FqZ_ID"
-},
-body:JSON.stringify({
-initData:tg.initData,
-document_type:formTitle.textContent,
-form_data:formData
-})
+function addText(parent, tag, value, className) {
+ const element = document.createElement(tag);
+ element.textContent = value;
+ if (className) element.className = className;
+ parent.appendChild(element);
+ return element;
 }
-);
 
-const result=await response.json();
-if(!response.ok||!result.success)throw new Error(result.error||"Ошибка отправки");
+async function loadApplications() {
+ applicationsList.textContent = "Загрузка...";
+ try {
+  const result = await api("list_applications");
+  adminPanel.style.display = "block";
+  applicationsList.innerHTML = "";
 
-alert("Заявка успешно отправлена!");
-formBox.style.display="none";
-form.reset();
-}catch(error){
-alert("Ошибка: "+error.message);
-}finally{
-sendButton.disabled=false;
-sendButton.textContent="Отправить заявку";
+  if (!result.applications?.length) {
+   applicationsList.textContent = "Заявок пока нет.";
+   return;
+  }
+
+  result.applications.forEach(app => {
+   const card = document.createElement("div");
+   card.className = "application";
+   addText(card, "strong", app.document_type);
+   addText(card, "p", "Заявка №" + app.id);
+   addText(card, "p", "Telegram ID: " + app.telegram_id);
+   addText(card, "p", "Статус: " + app.status, "status");
+   const details = document.createElement("pre");
+   details.textContent = JSON.stringify(app.form_data, null, 2);
+   card.appendChild(details);
+
+   if (app.status === "pending") {
+    const approve = document.createElement("button");
+    approve.className = "primary";
+    approve.textContent = "Одобрить";
+    approve.onclick = () => review(app.id, "approved");
+
+    const reject = document.createElement("button");
+    reject.className = "danger";
+    reject.textContent = "Отклонить";
+    reject.onclick = () => {
+     const reason = prompt("Укажи причину отказа:");
+     if (reason && reason.trim()) review(app.id, "rejected", reason.trim());
+    };
+    card.append(approve, reject);
+   }
+   applicationsList.appendChild(card);
+  });
+ } catch(error) {
+  applicationsList.textContent = error.message;
+ }
 }
-});
+
+async function review(id, status, reason = "") {
+ try {
+  await api("review_application", {
+   application_id: id,
+   status,
+   reason
+  });
+  alert("Заявка обработана.");
+  loadApplications();
+ } catch(error) {
+  alert(error.message);
+ }
+}
+
+document.getElementById("refreshButton").onclick = loadApplications;
+
+async function loadAdmins() {
+ try {
+  const result = await api("list_admins");
+  adminTools.style.display = "block";
+  adminsList.innerHTML = "";
+
+  result.admins.forEach(admin => {
+   const row = document.createElement("div");
+   row.className = "application";
+   addText(row, "p", admin.telegram_id + " — " + admin.role);
+   if (admin.role === "admin") {
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "Удалить администратора";
+    remove.onclick = async () => {
+     if (!confirm("Удалить этого администратора?")) return;
+     try {
+      await api("remove_admin", {telegram_id: admin.telegram_id});
+      loadAdmins();
+     } catch(error) { alert(error.message); }
+    };
+    row.appendChild(remove);
+   }
+   adminsList.appendChild(row);
+  });
+ } catch(error) {
+  adminTools.style.display = "none";
+ }
+}
+
+document.getElementById("addAdminButton").onclick = async () => {
+ const id = document.getElementById("newAdminId").value.trim();
+ if (!id) return alert("Введи Telegram ID.");
+ try {
+  await api("add_admin", {telegram_id: Number(id)});
+  alert("Администратор добавлен.");
+  document.getElementById("newAdminId").value = "";
+  loadAdmins();
+ } catch(error) {
+  alert(error.message);
+ }
+};
+
+// Проверяем доступ к панели
+(async () => {
+ try {
+  await api("list_applications");
+  adminPanel.style.display = "block";
+  await loadApplications();
+  await loadAdmins();
+ } catch(error) {
+  adminPanel.style.display = "none";
+ }
+})();
 });
 </script>
 </body>
